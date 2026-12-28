@@ -1,1 +1,190 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Study Resource Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#eef2ff;font-family:Arial,sans-serif}
+header{padding:25px 20px;background:#131c32;border-bottom:1px solid #293650}
+header h1{margin:0;font-size:25px}
+header p{color:#9eacc5;margin-bottom:0}
+main{max-width:950px;margin:auto;padding:20px}
+h2{font-size:20px;margin-top:28px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#151f35;padding:17px;border:1px solid #293650;border-radius:14px}
+.stat{font-size:25px;font-weight:bold;margin-top:10px;color:#8ba9ff}
+.muted{color:#9eacc5;font-size:13px}
+.subjects{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.subject{background:#151f35;padding:16px;border:1px solid #293650;border-radius:14px}
+.subject h3{font-size:15px;min-height:35px}
+.progress{height:8px;background:#293650;border-radius:10px;overflow:hidden;margin:14px 0}
+.bar{height:100%;background:#78a0ff;width:0%;transition:.2s}
+button{background:#648cff;color:white;border:0;border-radius:8px;padding:10px 13px;font-weight:bold;cursor:pointer}
+button.secondary{background:#293650;color:white}
+input{background:#0b1020;color:white;border:1px solid #40516e;padding:12px;border-radius:8px;width:100%;margin:8px 0}
+.task{display:flex;align-items:center;gap:10px;border-bottom:1px solid #293650;padding:12px 0}
+.task input{width:19px;margin:0}
+.task span{flex:1}
+.done{text-decoration:line-through;color:#8190a8}
+.goal{display:flex;gap:10px;align-items:center}
+.goal input{max-width:100px}
+footer{text-align:center;color:#8190a8;padding:30px;font-size:12px}
+@media(max-width:500px){
+.stats{grid-template-columns:repeat(3,1fr);gap:7px}
+.card{padding:12px}
+.stat{font-size:20px}
+.subjects{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 CA Study Hub</h1>
+<p>Your personal CA Intermediate study companion</p>
+</header>
+
+<main>
+<h2>Dashboard</h2>
+<div class="stats">
+<div class="card">
+<div class="muted">Subjects</div>
+<div class="stat">06</div>
+</div>
+<div class="card">
+<div class="muted">Completed</div>
+<div class="stat" id="completed">0</div>
+</div>
+<div class="card">
+<div class="muted">Overall progress</div>
+<div class="stat" id="overall">0%</div>
+</div>
+</div>
+
+<h2>Daily Study Goal</h2>
+<div class="card">
+<div class="goal">
+<input type="number" id="goal" min="1" value="6">
+<span>Hours per day</span>
+<button onclick="saveGoal()">Save</button>
+</div>
+<p class="muted" id="goalText">Your daily target is 6 hours.</p>
+</div>
+
+<h2>My CA Intermediate Subjects</h2>
+<div class="subjects" id="subjects"></div>
+
+<h2>My Study Tasks</h2>
+<div class="card">
+<input id="taskInput" placeholder="Enter a study task...">
+<button onclick="addTask()">+ Add task</button>
+<div id="tasks"></div>
+</div>
+
+</main>
+<footer>CA Study Resource Hub · Open Source Project</footer>
+
+<script>
+const subjectNames=[
+"Advanced Accounting",
+"Corporate and Other Laws",
+"Taxation",
+"Cost and Management Accounting",
+"Auditing and Ethics",
+"Financial Management and Strategic Management"
+];
+
+let progress=JSON.parse(localStorage.getItem("caProgress")||"{}");
+let tasks=JSON.parse(localStorage.getItem("caTasks")||"[]");
+let goal=localStorage.getItem("caGoal")||6;
+
+document.getElementById("goal").value=goal;
+
+function renderSubjects(){
+const container=document.getElementById("subjects");
+container.innerHTML="";
+subjectNames.forEach((name,i)=>{
+const count=progress[i]||0;
+const percent=Math.round(count/10*100);
+container.innerHTML+=`
+<div class="subject">
+<h3>${name}</h3>
+<div class="muted">${count} of 10 chapters completed</div>
+<div class="progress"><div class="bar" style="width:${percent}%"></div></div>
+<button class="secondary" onclick="updateProgress(${i},-1)">−</button>
+<button onclick="updateProgress(${i},1)">+ Chapter</button>
+</div>`;
+});
+updateStats();
+}
+
+function updateProgress(i,change){
+progress[i]=Math.max(0,Math.min(10,(progress[i]||0)+change));
+localStorage.setItem("caProgress",JSON.stringify(progress));
+renderSubjects();
+}
+
+function updateStats(){
+let total=Object.values(progress).reduce((a,b)=>a+b,0);
+document.getElementById("completed").textContent=total;
+document.getElementById("overall").textContent=Math.round(total/60*100)+"%";
+}
+
+function saveGoal(){
+goal=Math.max(1,Number(document.getElementById("goal").value)||6);
+localStorage.setItem("caGoal",goal);
+document.getElementById("goalText").textContent="Your daily target is "+goal+" hours.";
+}
+
+function addTask(){
+let input=document.getElementById("taskInput");
+let value=input.value.trim();
+if(!value)return;
+tasks.push({text:value,done:false});
+input.value="";
+saveTasks();
+}
+
+function saveTasks(){
+localStorage.setItem("caTasks",JSON.stringify(tasks));
+renderTasks();
+}
+
+function renderTasks(){
+let container=document.getElementById("tasks");
+container.innerHTML="";
+tasks.forEach((task,i)=>{
+container.innerHTML+=`
+<div class="task">
+<input type="checkbox" ${task.done?"checked":""} onchange="toggleTask(${i})">
+<span class="${task.done?"done":""}">${escapeHTML(task.text)}</span>
+<button class="secondary" onclick="deleteTask(${i})">×</button>
+</div>`;
+});
+}
+
+function toggleTask(i){
+tasks[i].done=!tasks[i].done;
+saveTasks();
+}
+
+function deleteTask(i){
+tasks.splice(i,1);
+saveTasks();
+}
+
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+renderSubjects();
+renderTasks();
+saveGoal();
+</script>
+</body>
+</html>
