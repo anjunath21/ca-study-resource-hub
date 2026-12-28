@@ -4,6 +4,357 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CA Study Resource Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#eef2ff;font-family:Arial,sans-serif}
+header{padding:25px 18px;background:#131c32;border-bottom:1px solid #293650}
+header h1{margin:0;font-size:25px}
+header p,.muted{color:#9eacc5}
+main{max-width:950px;margin:auto;padding:18px}
+h2{font-size:20px;margin-top:27px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card,.paper{background:#151f35;border:1px solid #293650;border-radius:13px;padding:15px;margin-bottom:12px}
+.stat{font-size:25px;font-weight:bold;color:#8ba9ff;margin-top:8px}
+.muted{font-size:13px}
+.progress{height:8px;background:#293650;border-radius:10px;overflow:hidden;margin:12px 0}
+.bar{height:100%;background:#78a0ff;transition:width .2s}
+.paper summary{cursor:pointer;list-style:none;font-weight:bold;font-size:16px}
+.paper summary::-webkit-details-marker{display:none}
+.paper summary:after{content:"＋";float:right;color:#8ba9ff}
+.paper[open] summary:after{content:"−"}
+.paper-info{color:#9eacc5;font-size:12px;margin-top:9px}
+.section-title{font-size:13px;color:#8ba9ff;font-weight:bold;margin:20px 0 8px}
+.chapter{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-bottom:1px solid #293650;font-size:14px;line-height:1.4}
+.chapter input{width:18px;height:18px;accent-color:#78a0ff;flex-shrink:0;margin:0}
+.chapter span{flex:1}
+.chapter input:checked+span{text-decoration:line-through;color:#8190a8}
+button{background:#648cff;color:white;border:0;border-radius:8px;padding:10px 13px;font-weight:bold}
+button.secondary{background:#293650}
+input[type=text],input[type=number]{background:#0b1020;color:white;border:1px solid #40516e;padding:12px;border-radius:8px;width:100%;margin:8px 0}
+.goal{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.goal input{max-width:100px}
+.task{display:flex;align-items:center;gap:10px;border-bottom:1px solid #293650;padding:11px 0}
+.task input{width:18px}
+.task span{flex:1;overflow-wrap:anywhere}
+.done{text-decoration:line-through;color:#8190a8}
+footer{text-align:center;color:#8190a8;padding:25px;font-size:12px}
+@media(max-width:500px){.stats{gap:6px}.card{padding:11px}.stat{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 CA Study Resource Hub</h1>
+<p>Your personal CA Intermediate study companion</p>
+<p class="muted">Syllabus tracker · May 2027</p>
+</header>
+
+<main>
+<h2>Dashboard</h2>
+<div class="stats">
+<div class="card"><div class="muted">Papers</div><div class="stat">06</div></div>
+<div class="card"><div class="muted">Chapters completed</div><div class="stat" id="completed">0</div></div>
+<div class="card"><div class="muted">Overall progress</div><div class="stat" id="overall">0%</div></div>
+</div>
+
+<h2>Overall syllabus progress</h2>
+<div class="card">
+<div class="progress"><div class="bar" id="overallBar"></div></div>
+<p class="muted" id="progressText">0 chapters completed</p>
+</div>
+
+<h2>Chapter-wise syllabus tracker</h2>
+<p class="muted">Open a paper and tick the chapters as you complete them. Your progress saves automatically in this browser.</p>
+<input type="text" id="search" placeholder="Search chapters or subjects..." oninput="renderPapers()">
+<div id="papers"></div>
+
+<h2>Daily Study Goal</h2>
+<div class="card">
+<div class="goal">
+<input type="number" id="goal" min="1" max="24" value="6">
+<span>Hours per day</span>
+<button onclick="saveGoal()">Save goal</button>
+</div>
+<p class="muted" id="goalText">Your daily target is 6 hours.</p>
+</div>
+
+<h2>My Study Tasks</h2>
+<div class="card">
+<input type="text" id="taskInput" placeholder="Enter a study task...">
+<button onclick="addTask()">+ Add task</button>
+<div id="tasks"></div>
+</div>
+</main>
+
+<footer>CA Study Resource Hub · Open Source Project</footer>
+
+<script>
+const papers=[
+{
+name:"Paper 1 – Advanced Accounting",
+sections:[["Module 1",[
+"Introduction to Accounting Standards",
+"Framework for Preparation and Presentation of Financial Statements",
+"Applicability of Accounting Standards",
+"Presentation and Disclosures Based Accounting Standards"
+]],["Module 2",[
+"Assets Based Accounting Standards",
+"Liabilities Based Accounting Standards",
+"Accounting Standards Based on Items Impacting Financial Statements",
+"Revenue Based Accounting Standards",
+"Other Accounting Standards",
+"Accounting Standards for Consolidated Financial Statements"
+]],["Module 3",[
+"Financial Statements of Companies",
+"Buyback of Securities",
+"Amalgamation of Companies",
+"Internal Reconstruction",
+"Accounting for Branches including Foreign Branches"
+]]]
+},
+{
+name:"Paper 2 – Corporate and Other Laws",
+sections:[["Part I – Company Law and LLP Law",[
+"Preliminary",
+"Incorporation of Company and Matters Incidental Thereto",
+"Prospectus and Allotment of Securities",
+"Share Capital and Debentures",
+"Acceptance of Deposits by Companies",
+"Registration of Charges",
+"Management and Administration",
+"Declaration and Payment of Dividend",
+"Accounts of Companies",
+"Audit and Auditors",
+"Companies Incorporated Outside India",
+"The Limited Liability Partnership Act, 2008"
+]],["Part II – Other Laws",[
+"The General Clauses Act, 1897",
+"Interpretation of Statutes",
+"The Foreign Exchange Management Act, 1999"
+]]]
+},
+{
+name:"Paper 3 – Taxation",
+sections:[["Section A – Income-tax Law",[
+"Basic Concepts",
+"Residential Status and Scope of Total Income",
+"Heads of Income – Salaries",
+"Heads of Income – Income from House Property",
+"Heads of Income – Profits and Gains of Business or Profession",
+"Heads of Income – Capital Gains",
+"Heads of Income – Income from Other Sources",
+"Income of Other Persons included in Total Income of Assessee",
+"Set-Off or Carry Forward and Set-off of Losses",
+"Deductions from Gross Total Income",
+"Tax Deduction or Collection at Source and Advance Tax",
+"Provisions for Filing Return of Income and Self Assessment",
+"Income Tax Liability – Computation and Optimisation"
+]],["Section B – Goods and Services Tax",[
+"GST in India – An Introduction",
+"Supply under GST",
+"Charge of GST",
+"Place of Supply",
+"Exemptions from GST",
+"Time of Supply",
+"Value of Supply",
+"Input Tax Credit",
+"Registration",
+"Tax Invoice; Credit and Debit Notes",
+"Accounts and Records",
+"E-Way Bill",
+"Payment of Tax",
+"Tax Deduction at Source and Collection of Tax at Source",
+"Returns"
+]]]
+},
+{
+name:"Paper 4 – Cost and Management Accounting",
+sections:[["Module 1",[
+"Introduction to Cost and Management Accounting",
+"Material Cost",
+"Employee Cost and Direct Expenses",
+"Overheads – Absorption Costing Method",
+"Activity Based Costing",
+"Cost Sheet",
+"Cost Accounting Systems"
+]],["Module 2",[
+"Unit and Batch Costing",
+"Job Costing",
+"Process and Operation Costing",
+"Joint Products and By Products",
+"Service Costing",
+"Standard Costing",
+"Marginal Costing",
+"Budgets and Budgetary Control"
+]]]
+},
+{
+name:"Paper 5 – Auditing and Ethics",
+sections:[["Module 1",[
+"Nature, Objective and Scope of Audit",
+"Audit Strategy, Audit Planning and Audit Programme",
+"Risk Assessment and Internal Control",
+"Audit Evidence",
+"Audit of Items of Financial Statements"
+]],["Module 2",[
+"Audit Documentation",
+"Completion and Review",
+"Audit Report",
+"Special Features of Audit of Different Types of Entities",
+"Audit of Banks",
+"Ethics and Terms of Audit Engagements"
+]]]
+},
+{
+name:"Paper 6 – Financial Management and Strategic Management",
+sections:[["Section A – Financial Management",[
+"Scope and Objectives of Financial Management",
+"Types of Financing",
+"Financial Analysis and Planning – Ratio Analysis",
+"Cost of Capital",
+"Financing Decisions – Capital Structure",
+"Financing Decisions – Leverages",
+"Investment Decisions",
+"Dividend Decision",
+"Management of Working Capital"
+]],["Section B – Strategic Management",[
+"Introduction to Strategic Management",
+"Strategic Analysis: External Environment",
+"Strategic Analysis: Internal Environment",
+"Strategic Choices",
+"Strategy Implementation and Evaluation"
+]]]
+}
+];
+
+let progress=JSON.parse(localStorage.getItem("caChapterProgress")||"{}");
+let tasks=JSON.parse(localStorage.getItem("caTasks")||"[]");
+let goal=Number(localStorage.getItem("caGoal")||6);
+
+function chapterKey(p,s,c){return p+"-"+s+"-"+c}
+
+function getTotals(){
+let total=0,done=0;
+papers.forEach((paper,p)=>{
+paper.sections.forEach((section,s)=>{
+section[1].forEach((chapter,c)=>{
+total++;
+if(progress[chapterKey(p,s,c)])done++;
+});
+});
+});
+return {total,done};
+}
+
+function renderPapers(){
+const container=document.getElementById("papers");
+const query=document.getElementById("search").value.toLowerCase().trim();
+container.innerHTML="";
+papers.forEach((paper,p)=>{
+let paperTotal=0,paperDone=0,sectionHTML="";
+paper.sections.forEach((section,s)=>{
+let chapterHTML="";
+section[1].forEach((chapter,c)=>{
+const key=chapterKey(p,s,c);
+const checked=!!progress[key];
+if(!query || paper.name.toLowerCase().includes(query) || chapter.toLowerCase().includes(query) || section[0].toLowerCase().includes(query)){
+paperTotal++;
+if(checked)paperDone++;
+chapterHTML+=`<label class="chapter"><input type="checkbox" ${checked?"checked":""} onchange="toggleChapter('${key}',this.checked)"><span>${chapter}</span></label>`;
+}
+});
+if(chapterHTML){
+sectionHTML+=`<div class="section-title">${section[0]}</div>${chapterHTML}`;
+}
+});
+if(!sectionHTML)return;
+const allChapters=paper.sections.reduce((n,s)=>n+s[1].length,0);
+const allDone=paper.sections.reduce((n,s,si)=>n+s[1].filter((ch,ci)=>progress[chapterKey(p,si,ci)]).length,0);
+const percent=Math.round(allDone/allChapters*100);
+const details=document.createElement("details");
+details.className="paper";
+details.innerHTML=`<summary>${paper.name}<div class="paper-info">${allDone} of ${allChapters} chapters · ${percent}% complete</div><div class="progress"><div class="bar" style="width:${percent}%"></div></div></summary>${sectionHTML}`;
+if(query)details.open=true;
+container.appendChild(details);
+});
+updateStats();
+}
+
+function toggleChapter(key,checked){
+progress[key]=checked;
+localStorage.setItem("caChapterProgress",JSON.stringify(progress));
+renderPapers();
+}
+
+function updateStats(){
+const t=getTotals();
+const percent=Math.round(t.done/t.total*100);
+document.getElementById("completed").textContent=t.done;
+document.getElementById("overall").textContent=percent+"%";
+document.getElementById("overallBar").style.width=percent+"%";
+document.getElementById("progressText").textContent=t.done+" of "+t.total+" chapters completed";
+}
+
+function saveGoal(){
+goal=Math.min(24,Math.max(1,Number(document.getElementById("goal").value)||6));
+localStorage.setItem("caGoal",goal);
+document.getElementById("goal").value=goal;
+document.getElementById("goalText").textContent="Your daily target is "+goal+" hours.";
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function addTask(){
+const input=document.getElementById("taskInput");
+const value=input.value.trim();
+if(!value)return;
+tasks.push({text:value,done:false});
+input.value="";
+saveTasks();
+}
+
+function saveTasks(){
+localStorage.setItem("caTasks",JSON.stringify(tasks));
+renderTasks();
+}
+
+function renderTasks(){
+const container=document.getElementById("tasks");
+container.innerHTML="";
+tasks.forEach((task,i)=>{
+const row=document.createElement("div");
+row.className="task";
+const checkbox=document.createElement("input");
+checkbox.type="checkbox";
+checkbox.checked=task.done;
+checkbox.onchange=()=>{tasks[i].done=checkbox.checked;saveTasks()};
+const label=document.createElement("span");
+label.textContent=task.text;
+if(task.done)label.className="done";
+const remove=document.createElement("button");
+remove.className="secondary";
+remove.textContent="×";
+remove.onclick=()=>{tasks.splice(i,1);saveTasks()};
+row.append(checkbox,label,remove);
+container.appendChild(row);
+});
+}
+
+document.getElementById("goal").value=goal;
+renderPapers();
+renderTasks();
+saveGoal();
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CA Study Resource Hub</title>
 <style>
