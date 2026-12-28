@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Study Resource Hub</title>
+<style>
+:root{--bg:#0b1120;--panel:#131e32;--panel2:#1a2941;--text:#edf3ff;--muted:#9aabc4;--blue:#5b9cff;--green:#39c99a;--border:#293953}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:25px 18px;background:linear-gradient(130deg,#14294a,#10182a);border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:25px}
+header p{color:var(--muted);margin:8px 0 0}
+main{max-width:1000px;margin:auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:17px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat strong{display:block;font-size:25px;color:var(--blue);margin-top:8px}
+.small{font-size:13px;color:var(--muted)}
+.progress{height:9px;background:#26364e;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress div{height:100%;background:var(--green);width:0}
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:16px;margin:0}
+.subject{margin-bottom:12px}
+.subject summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.subject summary::-webkit-details-marker{display:none}
+.subject summary:after{content:"＋";color:var(--blue)}
+.subject[open] summary:after{content:"−"}
+.chapter{padding:12px 0;border-top:1px solid var(--border);display:flex;gap:9px;align-items:flex-start;flex-wrap:wrap}
+.chapter input{accent-color:var(--green);width:18px;height:18px}
+.chapter label{flex:1;min-width:150px}
+select,input,button{font:inherit}
+select,input[type=text],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px;max-width:100%}
+select{font-size:12px}
+button{background:var(--blue);color:#071426;border:0;border-radius:9px;padding:10px 14px;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row input{flex:1;min-width:130px}
+.task{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.task span{flex:1}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+a{color:var(--blue)}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:span 2}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+<h1>CA Study Resource Hub</h1>
+<p>Your personal CA Intermediate study dashboard · May 2027</p>
+</header>
+<main>
+<section class="stats">
+<div class="card"><span class="small">Overall progress</span><strong id="overall">0%</strong><div class="progress"><div id="overallBar"></div></div></div>
+<div class="card"><span class="small">Chapters completed</span><strong id="completed">0</strong><span class="small" id="total">of 0 chapters</span></div>
+<div class="card"><span class="small">Pending tasks</span><strong id="pending">0</strong></div>
+</section>
+
+<section class="card">
+<h2>Daily study target</h2>
+<div class="row">
+<input type="number" id="goal" min="1" max="24" placeholder="Target hours">
+<input type="number" id="studied" min="0" max="24" placeholder="Hours studied">
+<button onclick="saveGoal()">Save</button>
+</div>
+<p class="small" id="goalStatus">Set your daily target and record your study hours.</p>
+</section>
+
+<section class="card">
+<h2>Chapter-wise tracker</h2>
+<p class="small">Tick a chapter when completed. Choose your current revision stage for each chapter.</p>
+<div id="subjects"></div>
+</section>
+
+<section class="card">
+<h2>My study tasks</h2>
+<div class="row">
+<input type="text" id="taskInput" placeholder="Example: Revise Accounting Chapter 1">
+<button onclick="addTask()">Add task</button>
+</div>
+<div id="tasks"></div>
+</section>
+
+<section class="card">
+<h2>Official ICAI resources</h2>
+<p><a href="https://www.icai.org/post/intermediate-nset" target="_blank">Intermediate course – ICAI</a></p>
+<p><a href="https://www.icai.org/post/24313" target="_blank">Advanced Accounting – May 2027</a></p>
+<p><a href="https://www.icai.org/post/sm-inter-p2-may2027" target="_blank">Corporate and Other Laws – May 2027</a></p>
+<p><a href="https://www.icai.org/post/24313" target="_blank">Income-tax Law – ICAI study material</a></p>
+<p><a href="https://www.icai.org/post/sm-inter-paper3-secb-msj27-28" target="_blank">GST – May 2027</a></p>
+<p><a href="https://www.icai.org/post/sm-inter-p4-may2027" target="_blank">Cost and Management Accounting – May 2027</a></p>
+<p><a href="https://www.icai.org/post/24301" target="_blank">Auditing and Ethics – May 2027</a></p>
+<p class="small">Always check the latest applicable ICAI material and amendments before studying.</p>
+</section>
+</main>
+<footer>Built for your CA Intermediate preparation · Your progress is saved on this browser.</footer>
+
+<script>
+const subjects=[
+{name:"Paper 1 – Advanced Accounting",chapters:["Introduction to Accounting Standards","Framework for Financial Statements","Applicability of Accounting Standards","Presentation and Disclosure Standards","Assets Based Accounting Standards","Liabilities Based Accounting Standards","Standards Impacting Financial Statements","Revenue Based Accounting Standards","Other Accounting Standards","Consolidated Financial Statements","Financial Statements of Companies","Buyback of Securities","Amalgamation of Companies","Internal Reconstruction","Accounting for Branches"]},
+{name:"Paper 2 – Corporate and Other Laws",chapters:["Preliminary","Incorporation of Company","Prospectus and Allotment of Securities","Share Capital and Debentures","Acceptance of Deposits","Registration of Charges","Management and Administration","Declaration and Payment of Dividend","Accounts of Companies","Audit and Auditors","Companies Incorporated Outside India","Limited Liability Partnership Act","General Clauses Act","Interpretation of Statutes","Foreign Exchange Management Act"]},
+{name:"Paper 3 – Taxation",chapters:["Income-tax: Basic Concepts","Residential Status and Scope of Total Income","Heads of Income","Deductions and Exemptions","Computation of Total Income and Tax Liability","GST: Introduction","Supply under GST","Charge of GST","Place of Supply","Exemptions","Time of Supply","Value of Supply","Input Tax Credit","Registration","Tax Invoice, Credit and Debit Notes","Accounts and Records","E-Way Bill","Payment of Tax","TDS and TCS","Returns"]},
+{name:"Paper 4 – Cost and Management Accounting",chapters:["Introduction to Cost and Management Accounting","Material Cost","Employee Cost and Direct Expenses","Overheads – Absorption Costing","Activity Based Costing","Cost Sheet","Cost Accounting Systems","Unit and Batch Costing","Job Costing","Process and Operation Costing","Joint Products and By-products","Service Costing","Standard Costing","Marginal Costing","Budgets and Budgetary Control"]},
+{name:"Paper 5 – Auditing and Ethics",chapters:["Nature, Objective and Scope of Audit","Audit Strategy, Planning and Programme","Risk Assessment and Internal Control","Audit Evidence","Audit of Items of Financial Statements","Audit Documentation","Completion and Review","Audit Report","Audit of Different Types of Entities","Audit of Banks","Ethics and Terms of Audit Engagements"]},
+{name:"Paper 6 – Financial Management and Strategic Management",chapters:["Introduction to Financial Management","Financial Analysis and Planning","Financing Decisions","Cost of Capital","Capital Structure","Leverage","Investment Decisions","Dividend Decisions","Management of Working Capital","Introduction to Strategic Management","Strategic Analysis","Strategic Planning","Strategy Formulation","Strategy Implementation and Evaluation"]}
+];
+const stages=["Not started","First reading","Revision 1","Revision 2","Question practice","Completed"];
+let data=JSON.parse(localStorage.getItem("caHubData")||"{}");
+let tasks=JSON.parse(localStorage.getItem("caHubTasks")||"[]");
+function save(){localStorage.setItem("caHubData",JSON.stringify(data));localStorage.setItem("caHubTasks",JSON.stringify(tasks));renderStats()}
+function renderSubjects(){
+const root=document.getElementById("subjects");root.innerHTML="";
+subjects.forEach((s,si)=>{
+let done=s.chapters.filter((c,ci)=>data[si+"-"+ci]?.stage==="Completed").length;
+let details=document.createElement("details");details.className="card subject";
+let summary=document.createElement("summary");
+summary.innerHTML="<h3>"+s.name+"</h3><span class='small'>"+done+"/"+s.chapters.length+"</span>";
+details.appendChild(summary);
+s.chapters.forEach((c,ci)=>{
+let key=si+"-"+ci;let item=data[key]||{stage:"Not started"};
+let div=document.createElement("div");div.className="chapter";
+let check=document.createElement("input");check.type="checkbox";check.checked=item.stage==="Completed";
+check.addEventListener("change",()=>{data[key]={stage:check.checked?"Completed":"Not started"};save();renderSubjects()});
+let label=document.createElement("label");label.textContent=c;
+let select=document.createElement("select");
+stages.forEach(stage=>{let op=document.createElement("option");op.value=stage;op.textContent=stage;select.appendChild(op)});
+select.value=item.stage;
+select.addEventListener("change",()=>{data[key]={stage:select.value};save();renderSubjects()});
+div.append(check,label,select);details.appendChild(div);
+});
+root.appendChild(details);
+});
+}
+function renderStats(){
+let all=subjects.reduce((n,s)=>n+s.chapters.length,0);
+let done=subjects.reduce((n,s,si)=>n+s.chapters.filter((c,ci)=>data[si+"-"+ci]?.stage==="Completed").length,0);
+let pct=Math.round(done/all*100);
+document.getElementById("overall").textContent=pct+"%";
+document.getElementById("overallBar").style.width=pct+"%";
+document.getElementById("completed").textContent=done;
+document.getElementById("total").textContent="of "+all+" chapters";
+document.getElementById("pending").textContent=tasks.filter(t=>!t.done).length;
+}
+function saveGoal(){
+let goal=Number(document.getElementById("goal").value);
+let studied=Number(document.getElementById("studied").value);
+localStorage.setItem("caHubGoal",JSON.stringify({goal,studied}));
+document.getElementById("goalStatus").textContent=goal>0?studied+" of "+goal+" hours completed today.": "Please enter a valid target.";
+}
+function loadGoal(){
+let g=JSON.parse(localStorage.getItem("caHubGoal")||"{}");
+if(g.goal)document.getElementById("goal").value=g.goal;
+if(g.studied!==undefined)document.getElementById("studied").value=g.studied;
+if(g.goal)document.getElementById("goalStatus").textContent=g.studied+" of "+g.goal+" hours completed today.";
+}
+function addTask(){
+let value=document.getElementById("taskInput").value.trim();if(!value)return;
+tasks.push({text:value,done:false});document.getElementById("taskInput").value="";
+save();renderTasks();
+}
+function renderTasks(){
+let root=document.getElementById("tasks");root.innerHTML="";
+tasks.forEach((t,i)=>{
+let div=document.createElement("div");div.className="task"+(t.done?" done":"");
+let cb=document.createElement("input");cb.type="checkbox";cb.checked=t.done;
+cb.addEventListener("change",()=>{tasks[i].done=cb.checked;save();renderTasks()});
+let span=document.createElement("span");span.textContent=t.text;
+let del=document.createElement("button");del.className="secondary";del.textContent="Delete";
+del.addEventListener("click",()=>{tasks.splice(i,1);save();renderTasks()});
+div.append(cb,span,del);root.appendChild(div);
+});
+renderStats();
+}
+renderSubjects();renderTasks();renderStats();loadGoal();
+</script>
+</body>
+</html>
