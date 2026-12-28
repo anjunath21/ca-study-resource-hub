@@ -42,7 +42,20 @@ button.secondary{background:var(--panel2);color:var(--text);border:1px solid var
 footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 a{color:var(--blue)}
 @media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:span 2}header h1{font-size:22px}}
-</style>
+/* Mobile dashboard spacing fix */
+.stats .card .small{
+  display:block;
+  margin-bottom:8px;
+}
+.stats .card strong{
+  display:block;
+  margin-top:8px;
+  font-size:26px;
+}
+.stats .card{
+  min-width:0;
+  overflow-wrap:break-word;
+}</style>
 </head>
 <body>
 <header>
